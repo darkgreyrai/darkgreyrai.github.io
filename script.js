@@ -1,145 +1,213 @@
-document.getElementById('year').textContent = new Date().getFullYear();
+/* Load the HTML files from ./assets/pages into their section */
 
-/* Switch Button */
+class PageLoader extends HTMLElement {
+  getPageName() {
+    return this.getAttribute('page');
+  }
 
-function showTab(name) {
-    const tabs = document.querySelectorAll('article section.content-row');
+  async connectedCallback() {
+    if (this.dataset.loaded) return;
+    this.dataset.loaded = 'true';
 
-    tabs.forEach(tab => {
-        tab.classList.remove('active');
-    });
+    const name = this.getPageName();
+    if (!name) return;
 
-    const target = document.getElementById('tab-' + name);
-    if (target) {
-        target.classList.add('active');
+    try {
+      const response = await fetch(`./assets/pages/${name}.html`);
+      if (!response.ok) throw new Error(`Could not load ${name}.html (${response.status})`);
+      this.innerHTML = await response.text();
+      this.dispatchEvent(new CustomEvent('page:loaded', { bubbles: true }));
+    } catch (error) {
+      console.error(error);
+      this.innerHTML = `<p>Could not load <b>${name}.html</b>. If you opened index.html directly, use a local server (VS Code Live Server, or run <code>python -m http.server</code>).</p>`;
     }
-
-    document.getElementById('dropMenu').classList.remove('show');
+  }
 }
 
-function dropFunc() {
-    document.getElementById("dropMenu").classList.toggle("show");
-}
-
-window.addEventListener('click', function(event) {
-    if (!event.target.closest('.containerBtn')) {
-        const dropdown = document.getElementById('dropMenu');
-        dropdown.classList.remove('show');
+['home', 'comission', 'info', 'links'].forEach(name => {
+  customElements.define(`${name}-page`, class extends PageLoader {
+    getPageName() {
+      return name;
     }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    showTab('home');
-    
-    const titulo = document.getElementById('silly');
-    titulo.addEventListener('click', () => {
-        const sfx = new Audio('./assets/sounds/splat.mp3');
-        sfx.play();
-        sfx.volume = 0.2;
-    });
+  });
 });
 
 /* Theme Selector */
 
 const themes = {
-    dragon: {
-        '--color-white': '#F5F5F5',
-        '--color-light': '#C2F7FF',
-        '--color-main': '#505FEB',
-        '--color-secondary': '#333AA5',
-        '--color-accent': '#293097',
-        '--color-dark': '#202678',
-        '--color-black': '#202020'
-    },
-    dog: {
-        '--color-white': '#F9F3EF',
-        '--color-light': '#F4EDE9',
-        '--color-main': '#F9F3EF',
-        '--color-secondary': '#D2C1B6',
-        '--color-accent': '#456882',
-        '--color-dark': '#1B3C53',
-        '--color-black': '#202020'
-    },
-    deer: {
-        '--color-white': '#FFEDD8',
-        '--color-light': '#E9CEB0',
-        '--color-main': '#904928',
-        '--color-secondary': '#783C21',
-        '--color-accent': '#51210F',
-        '--color-dark': '#241008',
-        '--color-black': '#202020'
-    },
-    zombie: {
-        '--color-white': '#E9E9E9',
-        '--color-light': '#DBD3E5',
-        '--color-main': '#ADBD7D',
-        '--color-secondary': '#829350',
-        '--color-accent': '#797D64',
-        '--color-dark': '#312740',
-        '--color-black': '#202020'
-    }
+  dragon: {
+    '--color-white': '#F5F5F5',
+    '--color-light': '#C2F7FF',
+    '--color-main': '#505FEB',
+    '--color-secondary': '#333AA5',
+    '--color-accent': '#293097',
+    '--color-dark': '#202678',
+    '--color-black': '#202020',
+    '--color-heading': '#505FEB'
+  },
+  dog: {
+    '--color-white': '#F9F3EF',
+    '--color-light': '#F4EDE9',
+    '--color-main': '#F9F3EF',
+    '--color-secondary': '#D2C1B6',
+    '--color-accent': '#456882',
+    '--color-dark': '#1B3C53',
+    '--color-black': '#202020',
+    '--color-heading': '#202020'
+  },
+  deer: {
+    '--color-white': '#FFEDD8',
+    '--color-light': '#E9CEB0',
+    '--color-main': '#904928',
+    '--color-secondary': '#783C21',
+    '--color-accent': '#51210F',
+    '--color-dark': '#241008',
+    '--color-black': '#202020',
+    '--color-heading': '#904928'
+  },
+  zombie: {
+    '--color-white': '#E9E9E9',
+    '--color-light': '#DBD3E5',
+    '--color-main': '#ADBD7D',
+    '--color-secondary': '#829350',
+    '--color-accent': '#797D64',
+    '--color-dark': '#312740',
+    '--color-black': '#202020',
+    '--color-heading': '#312740'
+  }
 };
 
 const themeOrder = ['dragon', 'dog', 'deer', 'zombie'];
 let currentTheme = 'dragon';
 
 function applyTheme(name) {
-    const root = document.documentElement;
-    const theme = themes[name];
-    Object.keys(theme).forEach(property => {
-        root.style.setProperty(property, theme[property]);
-    });
+  const root = document.documentElement;
+  const theme = themes[name];
+  Object.keys(theme).forEach(property => {
+    root.style.setProperty(property, theme[property]);
+  });
 }
 
 function getNextTheme() {
-    const currentIndex = themeOrder.indexOf(currentTheme);
-    return themeOrder[(currentIndex + 1) % themeOrder.length];
+  const currentIndex = themeOrder.indexOf(currentTheme);
+  return themeOrder[(currentIndex + 1) % themeOrder.length];
 }
 
 function updateThemeButton() {
-    const button = document.getElementById('themeToggleBtn');
-    if (!button) return;
-    const nextTheme = getNextTheme();
-    const labelMap = {
-        dragon: 'Dragon Theme',
-        dog: 'Dog Theme',
-        deer: 'Deer Theme',
-        zombie: 'Zombie Theme'
-    };
-    button.textContent = labelMap[nextTheme] || 'Switch Theme';
+  const button = document.getElementById('themeToggleBtn');
+  if (!button) return;
+  const nextTheme = getNextTheme();
+  const labelMap = {
+    dragon: 'Dragon Theme',
+    dog: 'Dog Theme',
+    deer: 'Deer Theme',
+    zombie: 'Zombie Theme'
+  };
+  // Update the accessible label only, never the visible content.
+  button.setAttribute('aria-label', `Switch to ${labelMap[nextTheme] || 'next theme'}`);
 }
 
 function swColor() {
-    currentTheme = getNextTheme();
-    applyTheme(currentTheme);
-    updateThemeButton();
+  currentTheme = getNextTheme();
+  applyTheme(currentTheme);
+  updateThemeButton();
+}
+
+const themeButton = document.getElementById('themeToggleBtn');
+if (themeButton) {
+  themeButton.addEventListener('click', swColor);
 }
 
 window.addEventListener('load', function() {
-    applyTheme(currentTheme);
-    updateThemeButton();
+  applyTheme(currentTheme);
+  updateThemeButton();
 });
 
-/* img Look */
+/* Switch sections without leaving index.html */
 
-document.querySelectorAll('.lookAtMouse').forEach(img => {
-    const maxTilt = 15;
+function showTab(name) {
+  document.querySelectorAll('main .content-row').forEach(section => {
+    section.classList.toggle('active', section.id === 'tab-' + name);
+  });
 
-    img.addEventListener('mousemove', (e) => {
-        const rect = img.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
+  document.querySelectorAll('.containerBtn a[data-tab]').forEach(link => {
+    link.classList.toggle('active', link.dataset.tab === name);
+  });
 
-        img.style.transform =
-            `perspective(600px) rotateX(${-y * maxTilt}deg) rotateY(${x * maxTilt}deg) scale(1.2)`;
-    });
+  const activeSection = document.getElementById('tab-' + name);
+  if (activeSection) {
+    activeSection.classList.remove('page-enter');
+    void activeSection.offsetWidth;
+    activeSection.classList.add('page-enter');
+  }
 
-    img.addEventListener('mouseleave', () => {
-        img.style.transform = '';
-    });
+  window.scrollTo(0, 0);
+}
+
+// Nav clicks always switch tabs directly. Relying only on `hashchange` breaks
+// when the URL already has the matching hash (the event never fires).
+document.querySelectorAll('.containerBtn a[data-tab]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const name = link.dataset.tab;
+
+    if (window.location.hash.slice(1) !== name) {
+      // Changing the hash triggers `hashchange`, which calls showTab.
+      window.location.hash = name;
+    } else {
+      showTab(name);
+    }
+  });
 });
 
-/* Avatar */
+const TABS = ['home', 'comission', 'info', 'links'];
+
+function showTabFromHash() {
+  const name = window.location.hash.slice(1);
+  showTab(TABS.includes(name) ? name : 'home');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch {
+    // Ignore browsers that block replaceState (e.g. some file:// setups).
+  }
+  showTab('home');
+});
+
+window.addEventListener('hashchange', showTabFromHash);
+
+/* Collapse / expand the left bar */
+
+const leftBar = document.querySelector('.leftBar');
+const barToggle = document.querySelector('.barToggle');
+
+if (leftBar && barToggle) {
+  const icon = barToggle.querySelector('img');
+  const CHEVRON_RIGHT =
+    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-right.svg';
+  const CHEVRON_LEFT =
+    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-left.svg';
+
+  const setCollapsed = collapsed => {
+    leftBar.classList.toggle('collapsed', collapsed);
+    const label = collapsed ? 'Show navigation' : 'Hide navigation';
+
+    icon.src = collapsed ? CHEVRON_LEFT : CHEVRON_RIGHT;
+    icon.alt = label;
+    barToggle.setAttribute('aria-label', label);
+    barToggle.setAttribute('aria-expanded', String(!collapsed));
+  };
+
+  // The whole bar toggles, except clicks on the nav/theme buttons.
+  leftBar.addEventListener('click', event => {
+    if (event.target.closest('.btnBar, a')) return;
+    setCollapsed(!leftBar.classList.contains('collapsed'));
+  });
+}
+
+/* Avatars */
 
 const images = [
     "https://i.imgur.com/oJjxLAK.png",     // Dog
@@ -169,73 +237,23 @@ const texts = [
     "'Ouch, right in the gut..! God damnit Deer!'",
 ]
 
-const randomInd = Math.floor(Math.random() * images.length);
+function randomizeHomePage() {
+  const elementImg = document.getElementById("avatar-random");
+  if (elementImg) {
+    const randomInd = Math.floor(Math.random() * images.length);
+    elementImg.src = images[randomInd];
+  }
 
-const elementImg = document.getElementById("avatar-random");
-elementImg.src = images[randomInd];
-
-const randomIndTxt = Math.floor(Math.random() * texts.length);
-
-const elementTxt = document.getElementById("text-random");
-elementTxt.textContent = texts[randomIndTxt];
-
-/* Shuffle Gallery */
-
-const gallery = [
-    "https://i.imgur.com/7g1H5IK.gif", // Cloud
-    "https://i.imgur.com/DBBlXff.gif", // D4RK
-    "https://i.imgur.com/vZtlhLo.gif", // Doggie
-    "https://i.imgur.com/enaWV8h.gif", // Darkon
-    "https://i.imgur.com/6w3Ctup.gif", // Deer
-    "https://i.imgur.com/gIXbHat.gif", // May
-    "https://i.imgur.com/G6ly9J0.gif", // Fenix
-    "https://i.imgur.com/gDQqkmt.gif", // Nesh
-    "https://i.imgur.com/z365Lui.gif", // Skeeo
-    "https://i.imgur.com/HCtY4Qf.gif", // Sny
-    "https://i.imgur.com/ABDdoWz.gif"  // Snywy
-]
-
-const randomGal = Math.floor(Math.random() * gallery.length);
-
-const elementsGal = document.querySelectorAll(".galIMG");
-    
-let shuffledGallery = [...gallery];
-    
-for (let i = shuffledGallery.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledGallery[i], shuffledGallery[j]] = [shuffledGallery[j], shuffledGallery[i]];
+  const elementTxt = document.getElementById("text-random");
+  if (elementTxt) {
+    const randomIndTxt = Math.floor(Math.random() * texts.length);
+    elementTxt.textContent = texts[randomIndTxt];
+  }
 }
 
-elementsGal.forEach((imgElement, index) => {
-    imgElement.src = shuffledGallery[index % shuffledGallery.length];
-});
-
-function shuffleGallery() {
-    const elementsGal = document.querySelectorAll(".galIMG");
-    
-    let shuffledGallery = [...gallery];
-    
-    for (let i = shuffledGallery.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffledGallery[i], shuffledGallery[j]] = [shuffledGallery[j], shuffledGallery[i]];
-    }
-
-    elementsGal.forEach((imgElement, index) => {
-        imgElement.src = shuffledGallery[index % shuffledGallery.length];
-    });
-}
-
-document.getElementById('shuffleBtn').addEventListener('click', shuffleGallery);
+document.addEventListener("page:loaded", randomizeHomePage);
 
 /* Mousetraps */
-
-var weird = new Audio('./assets/sounds/weirdroutejingle.mp3');
-weird.preload = 'auto';
-weird.volume = 0.2;
-
-var yay = new Audio('./assets/sounds/savepoint.mp3');
-yay.preload = 'auto';
-yay.volume = 0.2;
 
 Mousetrap.bind('z o n i a', function() {
     weird.play();

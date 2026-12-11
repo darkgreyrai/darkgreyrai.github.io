@@ -1,0 +1,62 @@
+/*
+ <weight>: Use a value from 300 to 900
+ <slnt>: Use a value from -6 to 0
+ <wdth>: Use a value from 75 to 150
+*/
+
+:root {
+  --color-white: #f5f5f5;
+  --color-light: #c2f7ff;
+  --color-main: #505feb;
+  --color-secondary: #333aa5;
+  --color-accent: #293097;
+  --color-dark: #202678;
+  --color-black: #202020;
+  --color-heading: var(--color-main);
+}
+
+.title {
+  font-weight: 900;
+  font-size: 55px;
+  font-style: normal;
+  font-variation-settings:
+    "slnt" 0,
+    "wdth" 150;
+  color: var(--color-heading);
+}
+
+.darkgreyrai {
+  font-weight: 900;
+  font-style: normal;
+  font-variation-settings:
+    "slnt" 0,
+    "wdth" 900;
+  color: var(--color-heading);
+}
+
+.colonThree {
+  font-weight: 900;
+  font-style: normal;
+  font-variation-settings:
+    "slnt" -6,
+    "wdth" 150;
+  color: var(--color-dark);
+}
+
+.pawb {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  object-fit: fill;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+}
+
+model-viewer {
+  display: block;
+  width: 75%;
+  height: 500px;
+  margin: 0 auto;
+}
