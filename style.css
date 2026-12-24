@@ -44,6 +44,14 @@ p {
   text-align: justify;
 }
 
+i,
+em {
+  font-style: italic;
+  font-variation-settings:
+    "slnt" -6,
+    "wdth" 105;
+}
+
 a {
   font-weight: 725;
   font-style: normal;
@@ -116,7 +124,7 @@ hr {
 }
 
 .leftBar.collapsed .barToggle {
-  right: 10px;
+  right: 0;
 }
 
 .leftBar.collapsed .barContent {
@@ -132,12 +140,17 @@ hr {
 .barToggle {
   position: absolute;
   top: 50%;
-  right: 15px;
+  right: 5px;
   transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
+  touch-action: manipulation;
   transition: right 0.35s ease;
 }
 
@@ -154,6 +167,7 @@ hr {
   user-select: none;
   background-color: var(--color-light);
   color: var(--color-black);
+  touch-action: manipulation;
   transition: transform 0.2s ease;
 }
 
@@ -394,6 +408,30 @@ main section.content-row.page-enter {
     opacity: 1;
     transform: none;
   }
+}
+
+.crimasBanner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--border-rad);
+  background-color: #241010;
+  padding: 12px;
+}
+
+.crimasBanner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("https://i.imgur.com/fv5Yyr2.png") center top / cover no-repeat;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.crimasBanner > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* scroll bar */

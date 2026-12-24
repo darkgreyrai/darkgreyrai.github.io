@@ -123,6 +123,36 @@ window.addEventListener('load', function() {
   updateThemeButton();
 });
 
+/* Collapse / expand the left bar */
+
+const leftBar = document.querySelector('.leftBar');
+const barToggle = document.querySelector('.barToggle');
+let setCollapsed = () => {};
+
+if (leftBar && barToggle) {
+  const icon = barToggle.querySelector('img');
+  const CHEVRON_RIGHT =
+    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-right.svg';
+  const CHEVRON_LEFT =
+    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-left.svg';
+
+  setCollapsed = collapsed => {
+    leftBar.classList.toggle('collapsed', collapsed);
+    const label = collapsed ? 'Show navigation' : 'Hide navigation';
+
+    icon.src = collapsed ? CHEVRON_LEFT : CHEVRON_RIGHT;
+    icon.alt = label;
+    barToggle.setAttribute('aria-label', label);
+    barToggle.setAttribute('aria-expanded', String(!collapsed));
+  };
+
+  // The whole bar toggles, except clicks on the nav/theme buttons.
+  leftBar.addEventListener('click', event => {
+    if (event.target.closest('.btnBar, a')) return;
+    setCollapsed(!leftBar.classList.contains('collapsed'));
+  });
+}
+
 /* Switch sections without leaving index.html */
 
 function showTab(name) {
@@ -157,6 +187,11 @@ document.querySelectorAll('.containerBtn a[data-tab]').forEach(link => {
     } else {
       showTab(name);
     }
+
+    // On mobile, close the bar after picking a tab so it doesn't cover the page.
+    if (window.matchMedia('(max-width: 820px)').matches) {
+      setCollapsed(true);
+    }
   });
 });
 
@@ -177,35 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('hashchange', showTabFromHash);
-
-/* Collapse / expand the left bar */
-
-const leftBar = document.querySelector('.leftBar');
-const barToggle = document.querySelector('.barToggle');
-
-if (leftBar && barToggle) {
-  const icon = barToggle.querySelector('img');
-  const CHEVRON_RIGHT =
-    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-right.svg';
-  const CHEVRON_LEFT =
-    'https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/icons/chevron-left.svg';
-
-  const setCollapsed = collapsed => {
-    leftBar.classList.toggle('collapsed', collapsed);
-    const label = collapsed ? 'Show navigation' : 'Hide navigation';
-
-    icon.src = collapsed ? CHEVRON_LEFT : CHEVRON_RIGHT;
-    icon.alt = label;
-    barToggle.setAttribute('aria-label', label);
-    barToggle.setAttribute('aria-expanded', String(!collapsed));
-  };
-
-  // The whole bar toggles, except clicks on the nav/theme buttons.
-  leftBar.addEventListener('click', event => {
-    if (event.target.closest('.btnBar, a')) return;
-    setCollapsed(!leftBar.classList.contains('collapsed'));
-  });
-}
 
 /* Avatars */
 
